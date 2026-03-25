@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌱 FocusFarm</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-1: #f0faf2;
+    --green-2: #d4f0db;
+    --green-3: #a8ddb5;
+    --green-4: #5cb872;
+    --green-5: #3a9e52;
+    --green-6: #2d7a40;
+    --white: #ffffff;
+    --cream: #fafff8;
+    --text-dark: #1a3d23;
+    --text-mid: #4a7a57;
+    --text-light: #85b090;
+    --coin: #f5c842;
+    --coin-dark: #d4a017;
+    --red: #e05555;
+    --sky: #e8f7ff;
+    --radius: 20px;
+    --shadow: 0 4px 24px rgba(60,120,70,0.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--white);
+    border-bottom: 2px solid var(--green-2);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(60,120,70,0.07);
+  }
+  .logo {
+    font-family: 'Caveat', cursive;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green-5);
+    margin-right: auto;
+    letter-spacing: 1px;
+  }
+  .logo span { color: var(--green-4); }
+
+  .tab-btn {
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { background: var(--green-1); }
+  .tab-btn.active {
+    background: var(--green-4);
+    color: white;
+    border-color: var(--green-5);
+  }
+
+  .coins-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #fff9e6, #fff3c4);
+    border: 2px solid var(--coin);
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--coin-dark);
+    margin-left: 8px;
+  }
+  .coin-icon { font-size: 20px; }
+
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, #fff0e6, #ffe0c4);
+    border: 2px solid #f5a042;
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #c46010;
+  }
+
+  /* TABS */
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  /* ===== FOCUS TAB ===== */
+  #tab-focus {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+
+  .focus-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .focus-header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--green-6);
+    margin-bottom: 6px;
+  }
+  .focus-header p { color: var(--text-mid); font-size: 15px; }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-light);
+    margin-bottom: 10px;
+  }
+  .activity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .act-btn {
+    border: 2.5px solid var(--green-2);
+    background: var(--white);
+    border-radius: 16px;
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all .2s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .act-btn:hover { border-color: var(--green-4); background: var(--green-1); transform: translateY(-2px); }
+  .act-btn.selected {
+    border-color: var(--green-5);
+    background: linear-gradient(135deg, var(--green-1), var(--green-2));
+    box-shadow: 0 4px 16px rgba(60,160,80,.18);
+    transform: translateY(-2px);
+  }
+  .act-emoji { font-size: 28px; display: block; margin-bottom: 5px; }
+  .act-name { font-size: 13px; font-weight: 700; color: var(--text-dark); display: block; }
+  .act-bonus { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .time-btn {
+    border: 2.5px solid var(--green-2);
+    background: var(--white);
+    border-radius: 14px;
+    padding: 12px 6px;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    transition: all .2s;
+  }
+  .time-btn:hover { border-color: var(--green-4); background: var(--green-1); }
+  .time-btn.selected {
+    border-color: var(--green-5);
+    background: linear-gradient(135deg, var(--green-1), var(--green-2));
+    box-shadow: 0 4px 12px rgba(60,160,80,.15);
+  }
+  .time-min { display: block; font-size: 22px; font-weight: 900; color: var(--green-6); }
+  .time-label { display: block; font-size: 11px; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+
+  .plant-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .plant-btn {
+    border: 2.5px solid var(--green-2);
+    background: var(--white);
+    border-radius: 14px;
+    padding: 12px 8px;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    transition: all .2s;
+    position: relative;
+  }
+  .plant-btn:hover { border-color: var(--green-4); background: var(--green-1); }
+  .plant-btn.selected {
+    border-color: var(--green-5);
+    background: linear-gradient(135deg, var(--green-1), var(--green-2));
+    box-shadow: 0 4px 12px rgba(60,160,80,.15);
+  }
+  .plant-btn.locked { opacity: 0.5; cursor: not-allowed; }
+  .plant-btn.locked::after {
+    content: '🔒';
+    position: absolute;
+    top: 4px; right: 6px;
+    font-size: 12px;
+  }
+  .plant-emoji { font-size: 26px; display: block; margin-bottom: 4px; }
+  .plant-name { font-size: 11px; font-weight: 700; color: var(--text-dark); }
+  .plant-cost { font-size: 10px; color: var(--coin-dark); font-weight: 700; }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--green-4), var(--green-5));
+    border: none;
+    border-radius: 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: white;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 6px 20px rgba(60,160,80,.30);
+    letter-spacing: .5px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(60,160,80,.40); }
+  .start-btn:active { transform: translateY(0); }
+  .start-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* === TIMER === */
+  .timer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(240,250,242,.97);
+    z-index: 200;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .timer-overlay.active { display: flex; }
+  .timer-card {
+    background: white;
+    border-radius: 32px;
+    padding: 48px 56px;
+    text-align: center;
+    box-shadow: 0 12px 60px rgba(60,120,70,.15);
+    max-width: 480px;
+    width: 100%;
+  }
+  .timer-plant { font-size: 80px; margin-bottom: 8px; animation: sway 3s ease-in-out infinite; }
+  @keyframes sway {
+    0%,100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+  .timer-activity {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 4px;
+  }
+  .timer-time {
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--green-6);
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-progress-wrap {
+    background: var(--green-1);
+    border-radius: 20px;
+    height: 12px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .timer-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-3), var(--green-4));
+    border-radius: 20px;
+    transition: width .5s;
+  }
+  .timer-growth {
+    font-size: 14px;
+    color: var(--text-mid);
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+  .timer-growth span { color: var(--green-5); font-weight: 800; }
+  .timer-btns { display: flex; gap: 12px; }
+  .timer-btn-stop {
+    flex: 1;
+    padding: 14px;
+    background: #fee2e2;
+    border: 2px solid #fca5a5;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--red);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .timer-btn-stop:hover { background: #fecaca; }
+  .timer-btn-pause {
+    flex: 1;
+    padding: 14px;
+    background: var(--green-1);
+    border: 2px solid var(--green-3);
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--green-6);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .timer-btn-pause:hover { background: var(--green-2); }
+
+  /* Reward modal */
+  .reward-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .reward-modal.active { display: flex; }
+  .reward-card {
+    background: white;
+    border-radius: 28px;
+    padding: 44px 40px;
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 20px 80px rgba(0,0,0,.25);
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .reward-plant { font-size: 80px; animation: bounce .6s ease infinite alternate; }
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-12px); }
+  }
+  .reward-title { font-size: 26px; font-weight: 900; color: var(--green-6); margin: 12px 0 6px; }
+  .reward-sub { color: var(--text-mid); font-size: 15px; margin-bottom: 20px; }
+  .reward-coins {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #fff9e6, #fff3c4);
+    border: 2px solid var(--coin);
+    border-radius: 30px;
+    padding: 10px 22px;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--coin-dark);
+    margin-bottom: 24px;
+  }
+  .reward-close {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--green-4), var(--green-5));
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+  }
+
+  /* ===== FARM TAB ===== */
+  #tab-farm { padding: 0; background: #87CEEB; }
+
+  .farm-sky {
+    position: relative;
+    background: linear-gradient(180deg, #87CEEB 0%, #b8e4f5 100%);
+    height: 110px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cloud {
+    position: absolute;
+    font-size: 36px;
+    animation: drift linear infinite;
+    opacity: 0.9;
+    top: 18px;
+  }
+  @keyframes drift {
+    from { transform: translateX(-100px); }
+    to { transform: translateX(calc(100vw + 100px)); }
+  }
+  .sun {
+    position: absolute;
+    top: 14px; right: 48px;
+    font-size: 46px;
+  }
+  .farm-title-sky {
+    position: absolute;
+    bottom: 12px; left: 24px;
+    font-family: 'Caveat', cursive;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a5c2a;
+    text-shadow: 0 1px 0 rgba(255,255,255,.5);
+    z-index: 2;
+  }
+
+  .farm-grass {
+    height: 52px;
+    background: linear-gradient(180deg, #5a9e2f, #7bc142);
+    position: relative;
+    overflow: hidden;
+  }
+  .grass-blade {
+    position: absolute;
+    bottom: 0;
+    width: 10px;
+    background: #4d8c28;
+    border-radius: 50% 50% 0 0;
+  }
+
+  .farm-dirt {
+    background:
+      repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,.04) 3px, rgba(0,0,0,.04) 6px),
+      linear-gradient(180deg, #8b6914 0%, #6b4e10 100%);
+    padding: 28px 20px 40px;
+    min-height: 400px;
+  }
+
+  .farm-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-end;
+  }
+  .farm-row-label {
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: rgba(255,255,255,.5);
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+    padding-bottom: 8px;
+  }
+  .farm-row-beds {
+    display: flex;
+    gap: 14px;
+    flex: 1;
+  }
+
+  .farm-bed {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    position: relative;
+    transition: transform .15s;
+  }
+  .farm-bed:hover { transform: translateY(-4px); }
+
+  .bed-soil {
+    background: linear-gradient(180deg, #5c3710 0%, #4a2c0c 100%);
+    border-radius: 8px 8px 4px 4px;
+    border: 2px solid #3a2008;
+    border-bottom: none;
+    padding: 10px 6px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 82px;
+    position: relative;
+    box-shadow: 0 2px 0 #2a1806, inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .bed-soil::before {
+    content: '';
+    position: absolute;
+    left: 12px; right: 12px; top: 50%;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.2) 4px, transparent 4px, transparent 8px);
+  }
+
+  .bed-side {
+    height: 8px;
+    background: linear-gradient(180deg, #3a2008, #2a1406);
+    border-radius: 0 0 4px 4px;
+    border: 2px solid #2a1406;
+    border-top: none;
+    margin: 0 2px;
+  }
+
+  .bed-empty-hint { font-size: 20px; opacity: .3; margin-top: 6px; }
+  .bed-plant {
+    font-size: 32px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.3));
+    position: relative;
+    z-index: 2;
+    transition: font-size .3s;
+  }
+  .bed-ready .bed-plant { animation: plantBob .8s ease-in-out infinite alternate; }
+  @keyframes plantBob {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-4px) scale(1.08); }
+  }
+  .bed-name {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,220,160,.8);
+    margin-top: 3px;
+    text-align: center;
+    z-index: 2;
+    position: relative;
+  }
+  .bed-pct {
+    font-size: 9px;
+    color: rgba(255,200,120,.6);
+    font-weight: 600;
+    z-index: 2;
+    position: relative;
+  }
+
+  .bed-progress {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: rgba(0,0,0,.2);
+    border-radius: 0 0 4px 4px;
+    overflow: hidden;
+  }
+  .bed-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a8ddb5, #5cb872);
+    transition: width .4s;
+  }
+
+  .bed-sparkle {
+    position: absolute;
+    top: 4px; right: 5px;
+    font-size: 13px;
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.35);} }
+
+  .farm-fence {
+    height: 20px;
+    background: linear-gradient(180deg, #c8a05a, #a07830);
+    position: relative;
+  }
+  .farm-fence::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #d4a84a 0px, #d4a84a 28px, #a07830 28px, #a07830 32px);
+  }
+
+  .farm-below {
+    background: var(--cream);
+    padding: 24px 20px 60px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .farm-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+  .farm-top h2 { font-size: 20px; font-weight: 900; color: var(--green-6); }
+  .harvest-btn {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #ffd44d, #f5b800);
+    border: 2px solid #d4a000;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #6b4800;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .harvest-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(200,160,0,.25); }
+
+  .farm-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    border: 2px solid var(--green-2);
+  }
+  .stat-icon { font-size: 26px; margin-bottom: 6px; }
+  .stat-val { font-size: 22px; font-weight: 900; color: var(--green-6); }
+  .stat-lbl { font-size: 11px; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+
+  .inv-section h3 { font-size: 18px; font-weight: 900; color: var(--green-6); margin-bottom: 14px; }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+  }
+  .inv-card {
+    background: white;
+    border: 2px solid var(--green-2);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    position: relative;
+  }
+  .inv-plant { font-size: 32px; }
+  .inv-name { font-size: 12px; font-weight: 700; color: var(--text-dark); margin-top: 4px; }
+  .inv-qty {
+    position: absolute;
+    top: 8px; right: 10px;
+    background: var(--green-4);
+    color: white;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .inv-sell-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 6px;
+    background: linear-gradient(135deg, #ffd44d, #f5b800);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    color: #6b4800;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .inv-sell-btn:hover { background: linear-gradient(135deg, #ffe066, #fac500); }
+
+  /* ===== SHOP TAB ===== */
+  #tab-shop { padding: 0; }
+  .shop-content { max-width: 700px; margin: 0 auto; padding: 28px 20px 60px; }
+  .shop-header { margin-bottom: 24px; }
+  .shop-header h2 { font-size: 24px; font-weight: 900; color: var(--green-6); }
+  .shop-header p { color: var(--text-mid); font-size: 14px; margin-top: 4px; }
+
+  .market-note {
+    background: linear-gradient(135deg, #f0faf2, #e0f5e5);
+    border: 2px solid var(--green-3);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  .market-note strong { color: var(--green-5); }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .shop-card {
+    background: white;
+    border: 2.5px solid var(--green-2);
+    border-radius: 18px;
+    padding: 20px 14px;
+    text-align: center;
+    transition: all .2s;
+  }
+  .shop-card:hover { border-color: var(--green-4); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .shop-card.owned { border-color: var(--green-4); background: var(--green-1); }
+  .shop-emoji { font-size: 40px; display: block; margin-bottom: 8px; }
+  .shop-name { font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+  .shop-desc { font-size: 11px; color: var(--text-light); margin-bottom: 12px; line-height: 1.4; }
+  .shop-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #fff9e6, #fff0c4);
+    border: 1.5px solid var(--coin);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--coin-dark);
+    margin-bottom: 10px;
+  }
+  .shop-buy-btn {
+    width: 100%;
+    padding: 9px;
+    background: linear-gradient(135deg, var(--green-4), var(--green-5));
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .shop-buy-btn:hover { background: linear-gradient(135deg, var(--green-5), var(--green-6)); }
+  .shop-buy-btn.owned-btn { background: var(--green-2); color: var(--green-6); cursor: default; }
+  .shop-buy-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .sell-section { border-top: 2px solid var(--green-2); padding-top: 24px; }
+  .sell-section h3 { font-size: 18px; font-weight: 900; color: var(--green-6); margin-bottom: 6px; }
+  .sell-section p { color: var(--text-mid); font-size: 13px; margin-bottom: 16px; }
+  .sell-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .sell-card {
+    background: white;
+    border: 2px solid var(--green-2);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+  .sell-plant { font-size: 30px; }
+  .sell-name { font-size: 12px; font-weight: 700; color: var(--text-dark); margin: 4px 0 2px; }
+  .sell-price { font-size: 11px; color: var(--coin-dark); font-weight: 800; margin-bottom: 8px; }
+  .sell-qty { font-size: 11px; color: var(--text-light); margin-bottom: 8px; font-weight: 600; }
+  .sell-btn {
+    width: 100%;
+    padding: 7px;
+    background: linear-gradient(135deg, #ffd44d, #f5b800);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #6b4800;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .sell-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(200,160,0,.2); }
+  .sell-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text-dark);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 500;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-light);
+  }
+  .empty-state .es-icon { font-size: 56px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; font-weight: 600; }
+
+  @media(max-width: 500px) {
+    .activity-grid { grid-template-columns: repeat(2,1fr); }
+    .time-grid { grid-template-columns: repeat(2,1fr); }
+    .plant-grid { grid-template-columns: repeat(3,1fr); }
+    .farm-stats { grid-template-columns: repeat(3,1fr); }
+    .tab-btn span { display: none; }
+    nav { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">🌱 Focus<span>Farm</span></div>
+  <button class="tab-btn active" onclick="switchTab('focus')" id="btn-focus">🎯 <span>Фокус</span></button>
+  <button class="tab-btn" onclick="switchTab('farm')" id="btn-farm">🌾 <span>Ферма</span></button>
+  <button class="tab-btn" onclick="switchTab('shop')" id="btn-shop">🛒 <span>Магазин</span></button>
+  <div class="streak-badge">🔥 <span id="streak-count">0</span></div>
+  <div class="coins-display"><span class="coin-icon">🪙</span><span id="coin-count">150</span></div>
+</nav>
+
+<!-- FOCUS TAB -->
+<div class="tab active" id="tab-focus">
+  <div style="max-width:700px;margin:0 auto;padding:36px 20px 60px;">
+    <div class="focus-header">
+      <h1>🌱 Час рости разом</h1>
+      <p>Обери активність, час і рослинку — і почни фокусуватись!</p>
+    </div>
+    <div class="section-label">Що ти робиш?</div>
+    <div class="activity-grid" id="activity-grid"></div>
+    <div class="section-label">На скільки хвилин?</div>
+    <div class="time-grid" id="time-grid"></div>
+    <div class="section-label">Яку рослинку вирощуємо?</div>
+    <div class="plant-grid" id="plant-select-grid"></div>
+    <button class="start-btn" id="start-btn" onclick="startSession()">🌱 Почати сесію</button>
+  </div>
+</div>
+
+<!-- FARM TAB -->
+<div class="tab" id="tab-farm">
+  <div class="farm-sky">
+    <div class="sun">☀️</div>
+    <div class="cloud" style="animation-duration:32s;animation-delay:-6s;font-size:30px;">☁️</div>
+    <div class="cloud" style="animation-duration:48s;animation-delay:-20s;font-size:20px;top:30px;">☁️</div>
+    <div class="cloud" style="animation-duration:24s;animation-delay:-38s;font-size:26px;top:8px;">🌤️</div>
+    <div class="farm-title-sky">🌾 Мій городик</div>
+  </div>
+  <div class="farm-grass" id="farm-grass"></div>
+  <div class="farm-fence"></div>
+  <div class="farm-dirt" id="farm-dirt-area"></div>
+  <div class="farm-below">
+    <div class="farm-top">
+      <h2>📊 Статистика</h2>
+      <button class="harvest-btn" onclick="harvestAll()">🌾 Зібрати все</button>
+    </div>
+    <div class="farm-stats">
+      <div class="stat-card">
+        <div class="stat-icon">🌱</div>
+        <div class="stat-val" id="stat-growing">0</div>
+        <div class="stat-lbl">Ростуть</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val" id="stat-ready">0</div>
+        <div class="stat-lbl">Готові</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-val" id="stat-inv">0</div>
+        <div class="stat-lbl">В запасі</div>
+      </div>
+    </div>
+    <div class="inv-section">
+      <h3>📦 Комора</h3>
+      <div class="inv-grid" id="inventory-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP TAB -->
+<div class="tab" id="tab-shop">
+  <div class="shop-content">
+    <div class="shop-header">
+      <h2>🛒 Крамниця & Ринок</h2>
+      <p>Купуй нові рослинки та продавай урожай</p>
+    </div>
+    <div class="market-note">
+      💡 <strong>Підказка:</strong> Ціни на ринку змінюються щодня! Слідкуй за попитом, щоб продавати вигідніше.
+    </div>
+    <div class="section-label">Нові рослинки</div>
+    <div class="shop-grid" id="shop-grid"></div>
+    <div class="sell-section">
+      <h3>📤 Продати урожай</h3>
+      <p>Продавай зібрані рослини за монети</p>
+      <div class="sell-grid" id="sell-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMER OVERLAY -->
+<div class="timer-overlay" id="timer-overlay">
+  <div class="timer-card">
+    <div class="timer-plant" id="timer-plant">🌱</div>
+    <div class="timer-activity" id="timer-activity-lbl">Навчання</div>
+    <div class="timer-time" id="timer-display">25:00</div>
+    <div class="timer-progress-wrap">
+      <div class="timer-progress-bar" id="timer-bar" style="width:0%"></div>
+    </div>
+    <div class="timer-growth">Ріст рослинки: <span id="growth-stage">🌰 Насінина</span></div>
+    <div class="timer-btns">
+      <button class="timer-btn-pause" id="pause-btn" onclick="togglePause()">⏸ Пауза</button>
+      <button class="timer-btn-stop" onclick="confirmStop()">✕ Зупинити</button>
+    </div>
+  </div>
+</div>
+
+<!-- REWARD MODAL -->
+<div class="reward-modal" id="reward-modal">
+  <div class="reward-card">
+    <div class="reward-plant" id="reward-plant">🌺</div>
+    <div class="reward-title" id="reward-title">Чудово!</div>
+    <div class="reward-sub" id="reward-sub">Ти виростив рослинку</div>
+    <div class="reward-coins" id="reward-coins">🪙 +25</div>
+    <button class="reward-close" onclick="closeReward()">🌱 На ферму!</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ACTIVITIES = [
+  { id:'work',      name:'Робота',     emoji:'💼', bonus:1.2, desc:'+20% монет' },
+  { id:'study',     name:'Навчання',   emoji:'📚', bonus:1.3, desc:'+30% монет' },
+  { id:'gym',       name:'Зал',        emoji:'🏋️', bonus:1.1, desc:'+10% монет' },
+  { id:'reading',   name:'Читання',    emoji:'📖', bonus:1.2, desc:'+20% монет' },
+  { id:'meditation',name:'Медитація',  emoji:'🧘', bonus:1.5, desc:'+50% монет' },
+  { id:'creative',  name:'Творчість',  emoji:'🎨', bonus:1.3, desc:'+30% монет' },
+];
+
+const TIMES = [
+  { min:5,   label:'Мінімум' },
+  { min:15,  label:'Легко'   },
+  { min:25,  label:'Помодоро'},
+  { min:45,  label:'Глибоко' },
+  { min:60,  label:'Профі'   },
+  { min:90,  label:'Майстер' },
+  { min:120, label:'Легенда' },
+  { min:10,  label:'Швидко'  },
+];
+
+const PLANTS = [
+  { id:'sprout',   name:'Паросток', emoji:'🌱', cost:0,   owned:true,  baseCoins:10, growTime:300,  stages:['🌰','🌱','🌿','🪴'], sellPrice:8  },
+  { id:'sunflower',name:'Соняшник', emoji:'🌻', cost:0,   owned:true,  baseCoins:15, growTime:400,  stages:['🌰','🌱','🌿','🌻'], sellPrice:12 },
+  { id:'rose',     name:'Троянда',  emoji:'🌹', cost:80,  owned:false, baseCoins:25, growTime:600,  stages:['🌰','🌱','🌸','🌹'], sellPrice:22 },
+  { id:'cactus',   name:'Кактус',   emoji:'🌵', cost:60,  owned:false, baseCoins:20, growTime:500,  stages:['🌰','🌱','🪴','🌵'], sellPrice:18 },
+  { id:'cherry',   name:'Вишня',    emoji:'🍒', cost:120, owned:false, baseCoins:35, growTime:800,  stages:['🌰','🌱','🌸','🍒'], sellPrice:30 },
+  { id:'mushroom', name:'Гриб',     emoji:'🍄', cost:90,  owned:false, baseCoins:28, growTime:550,  stages:['🌰','💧','🌰','🍄'], sellPrice:25 },
+  { id:'tulip',    name:'Тюльпан',  emoji:'🌷', cost:70,  owned:false, baseCoins:22, growTime:480,  stages:['🌰','🌱','🌷','🌷'], sellPrice:19 },
+  { id:'tree',     name:'Дерево',   emoji:'🌳', cost:200, owned:false, baseCoins:60, growTime:1200, stages:['🌰','🌱','🌲','🌳'], sellPrice:55 },
+];
+
+function getMarketPrice(plant) {
+  const seed = Math.floor(Date.now() / (1000*60*60*6));
+  const rand = Math.sin(seed * plant.sellPrice) * 0.5 + 0.5;
+  return Math.round(plant.sellPrice * (0.8 + rand * 0.6));
+}
+
+let state = JSON.parse(localStorage.getItem('focusfarm') || 'null') || {
+  coins: 150, streak: 0, lastDay: '',
+  plants: PLANTS.map(p => ({...p})),
+  farmCells: Array(15).fill(null),
+  inventory: {},
+  totalSessions: 0, totalMinutes: 0,
+};
+state.plants = PLANTS.map(p => {
+  const saved = state.plants?.find(s => s.id === p.id);
+  return saved ? {...p, owned: saved.owned} : {...p};
+});
+
+function save() { localStorage.setItem('focusfarm', JSON.stringify(state)); }
+
+let selActivity = 'study', selTime = 25, selPlant = 'sprout';
+let timerInterval = null, timerRemaining = 0, timerTotal = 0;
+let timerPaused = false, currentSession = null;
+
+function renderAll() {
+  renderActivityGrid(); renderTimeGrid(); renderPlantSelectGrid();
+  renderFarmGrid(); renderInventory(); renderShop(); renderSellGrid();
+  updateStats(); updateNav();
+}
+
+function updateNav() {
+  document.getElementById('coin-count').textContent = state.coins;
+  document.getElementById('streak-count').textContent = state.streak;
+}
+
+function renderActivityGrid() {
+  document.getElementById('activity-grid').innerHTML = ACTIVITIES.map(a => `
+    <button class="act-btn ${selActivity===a.id?'selected':''}" onclick="selectActivity('${a.id}')">
+      <span class="act-emoji">${a.emoji}</span>
+      <span class="act-name">${a.name}</span>
+      <span class="act-bonus">${a.desc}</span>
+    </button>`).join('');
+}
+
+function renderTimeGrid() {
+  document.getElementById('time-grid').innerHTML = TIMES.map(t => `
+    <button class="time-btn ${selTime===t.min?'selected':''}" onclick="selectTime(${t.min})">
+      <span class="time-min">${t.min}</span>
+      <span class="time-label">${t.label}</span>
+    </button>`).join('');
+}
+
+function renderPlantSelectGrid() {
+  document.getElementById('plant-select-grid').innerHTML = state.plants.map(p => `
+    <button class="plant-btn ${selPlant===p.id?'selected':''} ${!p.owned?'locked':''}"
+      onclick="${p.owned?`selectPlant('${p.id}')`:`toast('Купи ${p.name} у крамниці за 🪙${p.cost}')`}">
+      <span class="plant-emoji">${p.emoji}</span>
+      <span class="plant-name">${p.name}</span>
+      ${!p.owned?`<span class="plant-cost">🪙${p.cost}</span>`:''}
+    </button>`).join('');
+}
+
+function renderFarmGrid() {
+  const area = document.getElementById('farm-dirt-area');
+  if (!area) return;
+
+  const grass = document.getElementById('farm-grass');
+  if (grass && !grass.dataset.built) {
+    grass.dataset.built = '1';
+    for (let i = 0; i < 60; i++) {
+      const b = document.createElement('div');
+      b.className = 'grass-blade';
+      b.style.cssText = `left:${i*1.7}%;height:${12+Math.random()*14}px;width:${8+Math.random()*6}px;opacity:${.6+Math.random()*.4}`;
+      grass.appendChild(b);
+    }
+  }
+
+  const COLS = 5, ROWS = 3;
+  let html = '';
+  for (let r = 0; r < ROWS; r++) {
+    html += `<div class="farm-row"><div class="farm-row-label">${r+1}</div><div class="farm-row-beds">`;
+    for (let c = 0; c < COLS; c++) {
+      const i = r * COLS + c;
+      const cell = state.farmCells[i];
+      if (!cell) {
+        html += `<div class="farm-bed" onclick="farmCellClick(${i})">
+          <div class="bed-soil"><span class="bed-empty-hint">＋</span></div>
+          <div class="bed-side"></div></div>`;
+      } else {
+        const plant = PLANTS.find(p => p.id === cell.plantId);
+        const elapsed = (Date.now() - cell.startTime) / 1000;
+        const pct = Math.min(100, (elapsed / cell.growTime) * 100);
+        const ready = pct >= 100;
+        const stageIdx = ready ? 3 : Math.min(2, Math.floor((pct/100)*3));
+        const scale = ready ? 'font-size:38px' : `font-size:${20+Math.round(pct*0.18)}px`;
+        html += `<div class="farm-bed ${ready?'bed-ready':''}" onclick="farmCellClick(${i})" title="${plant.name} — ${ready?'Готово!':Math.round(pct)+'%'}">
+          <div class="bed-soil">
+            ${ready?'<span class="bed-sparkle">✨</span>':''}
+            <span class="bed-plant" style="${scale}">${plant.stages[stageIdx]}</span>
+            <span class="bed-name">${plant.name}</span>
+            <span class="bed-pct">${ready?'🎉 Готово!':Math.round(pct)+'%'}</span>
+            <div class="bed-progress"><div class="bed-progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="bed-side"></div></div>`;
+      }
+    }
+    html += `</div></div>`;
+  }
+  area.innerHTML = html;
+}
+
+function renderInventory() {
+  const el = document.getElementById('inventory-grid');
+  const items = Object.entries(state.inventory).filter(([,qty]) => qty > 0);
+  if (!items.length) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">📦</div><p>Комора порожня — збери урожай!</p></div>`;
+    return;
+  }
+  el.innerHTML = items.map(([id, qty]) => {
+    const p = PLANTS.find(pl => pl.id === id);
+    return `<div class="inv-card">
+      <span class="inv-qty">×${qty}</span>
+      <div class="inv-plant">${p.emoji}</div>
+      <div class="inv-name">${p.name}</div>
+      <button class="inv-sell-btn" onclick="sellOne('${id}')">Продати 🪙${getMarketPrice(p)}</button>
+    </div>`;
+  }).join('');
+}
+
+function renderShop() {
+  document.getElementById('shop-grid').innerHTML = state.plants.map(p => `
+    <div class="shop-card ${p.owned?'owned':''}">
+      <span class="shop-emoji">${p.emoji}</span>
+      <div class="shop-name">${p.name}</div>
+      <div class="shop-desc">Базово 🪙${p.baseCoins}, продаж 🪙${p.sellPrice}</div>
+      ${p.owned
+        ? `<div class="shop-price">✓ Є</div><button class="shop-buy-btn owned-btn" disabled>Куплено</button>`
+        : `<div class="shop-price">🪙 ${p.cost}</div>
+           <button class="shop-buy-btn" onclick="buyPlant('${p.id}')" ${state.coins<p.cost?'disabled':''}>Купити</button>`}
+    </div>`).join('');
+}
+
+function renderSellGrid() {
+  document.getElementById('sell-grid').innerHTML = PLANTS.filter(p=>p.owned).map(p => {
+    const qty = state.inventory[p.id] || 0;
+    const price = getMarketPrice(p);
+    return `<div class="sell-card">
+      <div class="sell-plant">${p.emoji}</div>
+      <div class="sell-name">${p.name}</div>
+      <div class="sell-price">🪙 ${price} / шт</div>
+      <div class="sell-qty">У коморі: ${qty}</div>
+      <button class="sell-btn" onclick="sellOne('${p.id}')" ${qty===0?'disabled':''}>Продати</button>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  const growing = state.farmCells.filter(c=>c&&(Date.now()-c.startTime)/1000<c.growTime).length;
+  const ready   = state.farmCells.filter(c=>c&&(Date.now()-c.startTime)/1000>=c.growTime).length;
+  const inv     = Object.values(state.inventory).reduce((a,b)=>a+b,0);
+  document.getElementById('stat-growing').textContent = growing;
+  document.getElementById('stat-ready').textContent   = ready;
+  document.getElementById('stat-inv').textContent     = inv;
+}
+
+function selectActivity(id) { selActivity = id; renderActivityGrid(); }
+function selectTime(min)     { selTime = min;     renderTimeGrid(); }
+function selectPlant(id)     { selPlant = id;     renderPlantSelectGrid(); }
+
+function startSession() {
+  const plant    = state.plants.find(p => p.id === selPlant);
+  const activity = ACTIVITIES.find(a => a.id === selActivity);
+  currentSession = { plant, activity };
+  timerTotal = selTime * 60;
+  timerRemaining = timerTotal;
+  timerPaused = false;
+
+  document.getElementById('timer-plant').textContent        = plant.stages[0];
+  document.getElementById('timer-activity-lbl').textContent = activity.emoji + ' ' + activity.name;
+  document.getElementById('timer-display').textContent      = formatTime(timerRemaining);
+  document.getElementById('timer-bar').style.width          = '0%';
+  document.getElementById('growth-stage').textContent       = plant.stages[0] + ' Насінина';
+  document.getElementById('timer-overlay').classList.add('active');
+
+  timerInterval = setInterval(tickTimer, 1000);
+}
+
+function tickTimer() {
+  if (timerPaused) return;
+  timerRemaining--;
+  const pct = (timerTotal - timerRemaining) / timerTotal;
+  document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+  document.getElementById('timer-bar').style.width = (pct * 100) + '%';
+
+  const stageIdx = Math.min(3, Math.floor(pct * 4));
+  const stageNames = ['Насінина','Паросток','Підростає','Виросло!'];
+  document.getElementById('timer-plant').textContent   = currentSession.plant.stages[stageIdx];
+  document.getElementById('growth-stage').textContent  = currentSession.plant.stages[stageIdx] + ' ' + stageNames[stageIdx];
+
+  if (timerRemaining <= 0) { clearInterval(timerInterval); completeSession(); }
+}
+
+function togglePause() {
+  timerPaused = !timerPaused;
+  document.getElementById('pause-btn').textContent = timerPaused ? '▶ Продовжити' : '⏸ Пауза';
+}
+
+function confirmStop() {
+  if (confirm('Зупинити сесію? Рослинка не збережеться 🥺')) {
+    clearInterval(timerInterval);
+    document.getElementById('timer-overlay').classList.remove('active');
+  }
+}
+
+function completeSession() {
+  document.getElementById('timer-overlay').classList.remove('active');
+  const coins = Math.round(currentSession.plant.baseCoins * (selTime/25) * currentSession.activity.bonus);
+  addToFarm(currentSession.plant, selTime * 60);
+  state.coins += coins;
+  state.totalSessions++;
+  state.totalMinutes += selTime;
+  checkStreak();
+  save();
+
+  document.getElementById('reward-plant').textContent = currentSession.plant.stages[3];
+  document.getElementById('reward-title').textContent = getCompletionMsg();
+  document.getElementById('reward-sub').textContent   = `${currentSession.activity.emoji} ${currentSession.activity.name} · ${selTime} хв · Рослинка на фермі!`;
+  document.getElementById('reward-coins').textContent = `🪙 +${coins}`;
+  document.getElementById('reward-modal').classList.add('active');
+  renderAll();
+}
+
+function addToFarm(plant, growTime) {
+  const idx = state.farmCells.findIndex(c => !c);
+  if (idx === -1) {
+    toast('🌾 Ферма переповнена! Збери урожай.');
+    state.inventory[plant.id] = (state.inventory[plant.id] || 0) + 1;
+    return;
+  }
+  state.farmCells[idx] = { plantId: plant.id, startTime: Date.now(), growTime };
+}
+
+function farmCellClick(i) {
+  const cell = state.farmCells[i];
+  if (!cell) return;
+  const elapsed = (Date.now() - cell.startTime) / 1000;
+  if (elapsed >= cell.growTime) {
+    const plant = PLANTS.find(p => p.id === cell.plantId);
+    state.inventory[plant.id] = (state.inventory[plant.id] || 0) + 1;
+    state.farmCells[i] = null;
+    toast(`✅ Зібрано ${plant.emoji} ${plant.name}!`);
+    save(); renderAll();
+  } else {
+    toast(`⏳ Ще росте... ${Math.round((elapsed/cell.growTime)*100)}%`);
+  }
+}
+
+function harvestAll() {
+  let count = 0;
+  state.farmCells.forEach((cell, i) => {
+    if (!cell) return;
+    if ((Date.now() - cell.startTime)/1000 >= cell.growTime) {
+      const plant = PLANTS.find(p => p.id === cell.plantId);
+      state.inventory[plant.id] = (state.inventory[plant.id] || 0) + 1;
+      state.farmCells[i] = null;
+      count++;
+    }
+  });
+  if (count > 0) { toast(`🌾 Зібрано ${count} рослин!`); save(); renderAll(); }
+  else toast('⏳ Поки нічого не готово');
+}
+
+function buyPlant(id) {
+  const plant = state.plants.find(p => p.id === id);
+  if (state.coins < plant.cost) { toast('Недостатньо монет! 💸'); return; }
+  state.coins -= plant.cost;
+  plant.owned = true;
+  toast(`✅ Купив ${plant.emoji} ${plant.name}!`);
+  save(); renderAll();
+}
+
+function sellOne(id) {
+  const qty = state.inventory[id] || 0;
+  if (qty === 0) { toast('Нічого продавати 📦'); return; }
+  const plant = PLANTS.find(p => p.id === id);
+  const price = getMarketPrice(plant);
+  state.inventory[id]--;
+  state.coins += price;
+  toast(`💰 Продано ${plant.emoji} за 🪙${price}!`);
+  save(); renderAll();
+}
+
+function checkStreak() {
+  const today = new Date().toDateString();
+  if (state.lastDay !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = (state.lastDay === yesterday) ? state.streak + 1 : 1;
+    if (!state.lastDay) state.streak = 1;
+    state.lastDay = today;
+  }
+}
+
+function closeReward() {
+  document.getElementById('reward-modal').classList.remove('active');
+  switchTab('farm');
+}
+
+function getCompletionMsg() {
+  return ['Чудово!','Так тримати!','Молодець!','Неймовірно!','Ти крутий!'][Math.floor(Math.random()*5)];
+}
+
+function formatTime(sec) {
+  return `${Math.floor(sec/60).toString().padStart(2,'0')}:${(sec%60).toString().padStart(2,'0')}`;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  document.getElementById(`btn-${name}`).classList.add('active');
+  renderAll();
+}
+
+setInterval(() => {
+  if (document.getElementById('tab-farm').classList.contains('active')) {
+    renderFarmGrid(); updateStats();
+  }
+}, 4000);
+
+renderAll();
+</script>
+</body>
+</html>
